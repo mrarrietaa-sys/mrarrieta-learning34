@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>MODULE 1 — Greeting Meeting</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:        #171313;
+    --red:        #F1414D;
+    --red-deep:   #D22A36;
+    --pink:       #F8B3B8;
+    --pink-soft:  #FDE6E8;
+    --white:      #FFFFFF;
+    --gray:       #8B7F81;
+    --r-lg: 26px;
+    --r-md: 16px;
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; }
+  }
+
+  html,body{ height:100%; }
+
+  body{
+    font-family:'Inter', sans-serif;
+    background:var(--white);
+    color:var(--ink);
+    min-height:100vh;
+    padding:36px 18px;
+    position:relative;
+    overflow-x:hidden;
+  }
+
+  .bg-blob{ position:fixed; border-radius:50%; filter:blur(60px); z-index:0; opacity:0.7; }
+  .bg-blob.b1{ width:360px; height:360px; background:var(--pink-soft); top:-140px; right:-120px; }
+  .bg-blob.b2{ width:320px; height:320px; background:var(--pink-soft); bottom:-140px; left:-120px; }
+
+  .stage{ max-width:640px; margin:0 auto; position:relative; z-index:1; }
+
+  /* ---------- Persistent header ---------- */
+  .header-row{ display:flex; align-items:center; gap:10px; margin-bottom:26px; }
+  .m1-badge{
+    width:44px; height:44px; border-radius:12px;
+    background:var(--red); color:var(--white);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Poppins',sans-serif; font-weight:800; font-size:16px;
+    box-shadow:0 6px 12px -4px rgba(241,65,77,0.55);
+  }
+  .m1-label{ font-family:'Poppins',sans-serif; font-weight:800; font-size:16px; color:var(--ink); }
+  .m1-label span{ color:var(--red); }
+
+  .meta-row{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:18px; gap:10px; flex-wrap:wrap;
+  }
+  .q-count{
+    font-family:'Inter',sans-serif; font-weight:700; font-size:13px;
+    letter-spacing:0.04em; color:var(--ink); text-transform:uppercase;
+  }
+  .parts{ display:flex; gap:6px; }
+  .part-seg{
+    width:44px; height:8px; border-radius:6px;
+    background:var(--pink-soft); border:2px solid var(--pink);
+    overflow:hidden; position:relative;
+  }
+  .part-seg::after{
+    content:""; position:absolute; inset:0; background:var(--red);
+    transform:scaleX(0); transform-origin:left; transition:transform .4s ease;
+  }
+  .part-seg.done::after,.part-seg.current::after{ transform:scaleX(1); }
+
+  .score-badge{
+    font-family:'Inter',sans-serif; font-weight:800; font-size:13px;
+    color:var(--red); background:var(--white);
+    border:2.5px solid var(--red);
+    padding:8px 16px; border-radius:999px;
+    white-space:nowrap;
+  }
+
+  /* ---------- Screens ---------- */
+  .screen{ display:none; }
+  .screen.active{ display:block; animation:fadeUp .45s ease both; }
+  @keyframes fadeUp{
+    from{ opacity:0; transform:translateY(12px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+
+  /* ---------- WELCOME ---------- */
+  .welcome{ text-align:center; padding:36px 18px 10px; }
+  .eyebrow-pill{
+    display:inline-flex; align-items:center; gap:7px;
+    background:var(--ink); color:var(--white);
+    font-family:'Inter',sans-serif; font-weight:700; font-size:12px;
+    letter-spacing:0.1em; text-transform:uppercase;
+    padding:9px 18px; border-radius:999px; margin-bottom:26px;
+  }
+  h1.title{
+    position:relative; display:inline-block;
+    font-family:'Poppins',sans-serif; font-weight:900;
+    font-size:clamp(36px,9vw,56px); text-transform:uppercase;
+    color:var(--ink); letter-spacing:-0.01em; line-height:1.05;
+    margin-bottom:22px;
+  }
+  h1.title::after{
+    content:""; position:absolute; left:2%; right:2%; bottom:-8px;
+    height:14px; background:var(--red); border-radius:8px;
+  }
+  p.lead{
+    font-size:15.5px; font-weight:600; color:var(--ink);
+    max-width:420px; margin:0 auto 34px; line-height:1.6;
+  }
+  .steps-preview{
+    display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin-bottom:40px;
+  }
+  .step-pill{
+    background:var(--white); border:2.5px solid var(--red); border-radius:16px;
+    padding:14px 20px; text-align:left; max-width:220px;
+  }
+  .step-pill b{ display:block; font-family:'Poppins',sans-serif; font-weight:800; font-size:13.5px; color:var(--red); margin-bottom:3px; }
+  .step-pill span{ font-size:12.5px; color:var(--gray); }
+
+  .btn{
+    font-family:'Inter',sans-serif; font-weight:700; font-size:15px;
+    border-radius:999px; padding:17px 32px; cursor:pointer;
+    display:inline-flex; align-items:center; justify-content:center; gap:9px;
+    transition:transform .15s ease, box-shadow .15s ease, background .15s ease;
+  }
+  .btn:focus-visible{ outline:3px solid var(--pink); outline-offset:3px; }
+  .btn-primary{
+    background:var(--red); color:var(--white); border:3px solid var(--ink);
+    box-shadow:4px 5px 0 var(--ink); width:100%; max-width:360px;
+  }
+  .btn-primary:hover{ transform:translate(-2px,-2px); box-shadow:6px 7px 0 var(--ink); }
+  .btn-primary:active{ transform:translate(1px,2px); box-shadow:2px 2px 0 var(--ink); }
+  .btn-primary:disabled{ background:var(--pink); border-color:var(--pink); box-shadow:none; cursor:not-allowed; transform:none; }
+  .btn-ghost{
+    background:var(--white); color:var(--ink); border:3px solid var(--ink);
+    box-shadow:3px 4px 0 rgba(23,19,19,0.18);
+  }
+  .btn-ghost:hover{ transform:translate(-2px,-2px); box-shadow:5px 6px 0 rgba(23,19,19,0.18); }
+  .btn-ghost:active{ transform:translate(1px,2px); box-shadow:1px 1px 0 rgba(23,19,19,0.18); }
+
+  /* ---------- CARD ---------- */
+  .card{
+    background:var(--white); border:3px solid var(--ink); border-radius:var(--r-lg);
+    box-shadow:9px 10px 0 var(--red); padding:32px 30px; margin-bottom:20px;
+  }
+  .card-label{
+    font-family:'Inter',sans-serif; font-weight:800; font-size:14px;
+    letter-spacing:0.04em; text-transform:uppercase; color:var(--red); margin-bottom:8px;
+  }
+  .card-sub{ font-size:14px; color:var(--gray); margin-bottom:24px; }
+  .field-label{
+    font-family:'Inter',sans-serif; font-weight:800; font-size:12.5px;
+    letter-spacing:0.06em; text-transform:uppercase; color:var(--ink); margin-bottom:10px;
+  }
+
+  /* ---------- Matching (Actividad 1) ---------- */
+  .match-list{ display:flex; flex-direction:column; gap:12px; margin-bottom:26px; }
+  .match-card{
+    border:2.5px solid var(--ink); border-radius:14px; padding:14px 16px;
+    background:var(--white); transition:border-color .2s ease, background .2s ease;
+  }
+  .match-card .prompt{ font-family:'Poppins',sans-serif; font-weight:700; font-size:15px; margin-bottom:10px; }
+  .match-slot{
+    min-height:44px; border:2px dashed var(--pink); border-radius:10px;
+    background:var(--pink-soft); display:flex; align-items:center; padding:0 14px;
+    font-size:14px; color:var(--gray); font-style:italic; cursor:pointer;
+    transition:background .15s ease, border-color .15s ease;
+  }
+  .match-slot.filled{ border-style:solid; border-color:var(--ink); background:var(--white); color:var(--ink); font-style:normal; font-weight:600; }
+  .match-slot.correct{ background:var(--red); color:var(--white); border-color:var(--ink); font-weight:700; }
+  .match-slot.incorrect{ border-color:var(--red); background:var(--white); color:var(--red); }
+  .match-card.incorrect{ animation:shake .4s ease; }
+
+  .answer-zone{ display:flex; flex-wrap:wrap; gap:12px; min-height:50px; margin-bottom:26px; }
+  .answer-chip{
+    font-family:'Inter',sans-serif; font-weight:700; font-size:14.5px;
+    background:var(--white); color:var(--ink);
+    border:2.5px solid var(--ink); border-radius:12px;
+    padding:11px 18px; cursor:pointer; user-select:none;
+    transition:transform .12s ease, background .12s ease, color .12s ease;
+  }
+  .answer-chip:hover{ transform:translateY(-2px); }
+  .answer-chip.active{ background:var(--red); color:var(--white); border-color:var(--ink); }
+  .answer-chip:focus-visible{ outline:3px solid var(--pink); outline-offset:2px; }
+
+  /* ---------- Ordering (Actividad 2) ---------- */
+  .sequence-zone{
+    display:flex; flex-direction:column; gap:10px;
+    background:var(--pink-soft); border:2.5px dashed var(--pink); border-radius:var(--r-md);
+    min-height:70px; padding:16px; margin-bottom:26px;
+    transition:background .2s ease, border-color .2s ease;
+  }
+  .sequence-zone.filled{ background:var(--white); border-style:solid; border-color:var(--pink); }
+  .line-chip{
+    text-align:left; font-family:'Inter',sans-serif; font-weight:600; font-size:14.5px;
+    background:var(--white); color:var(--ink);
+    border:2.5px solid var(--ink); border-radius:12px;
+    padding:12px 16px; cursor:pointer; user-select:none;
+    transition:transform .12s ease, background .12s ease, color .12s ease;
+  }
+  .line-chip:hover{ transform:translateY(-2px); }
+  .line-chip.placed{ background:var(--red); color:var(--white); border-color:var(--ink); }
+  .line-chip .num{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:20px; height:20px; border-radius:50%; background:var(--ink); color:var(--white);
+    font-size:11px; font-weight:800; margin-right:10px;
+  }
+  .line-chip.placed .num{ background:var(--white); color:var(--red); }
+
+  .lines-bank{ display:flex; flex-direction:column; gap:10px; margin-bottom:28px; }
+
+  .feedback-toast{
+    display:none; align-items:center; gap:10px;
+    font-family:'Inter',sans-serif; font-weight:800; font-size:14px;
+    padding:13px 18px; border-radius:var(--r-md); margin:-8px 0 22px;
+    border:2.5px solid var(--ink);
+  }
+  .feedback-toast.show{ display:flex; animation:popIn .3s cubic-bezier(.34,1.56,.64,1); }
+  @keyframes popIn{ from{ opacity:0; transform:scale(.92) translateY(-4px);} to{ opacity:1; transform:scale(1) translateY(0);} }
+  .feedback-toast.correct{ background:var(--red); color:var(--white); box-shadow:3px 4px 0 var(--ink); }
+  .feedback-toast.incorrect{ background:var(--white); color:var(--red); box-shadow:3px 4px 0 var(--pink); border-color:var(--red); }
+  .feedback-toast svg{ width:18px; height:18px; flex-shrink:0; }
+
+  .shake{ animation:shake .4s ease; }
+  @keyframes shake{
+    10%,90%{ transform:translateX(-2px); }
+    20%,80%{ transform:translateX(4px); }
+    30%,50%,70%{ transform:translateX(-7px); }
+    40%,60%{ transform:translateX(7px); }
+  }
+
+  .action-row{ display:flex; gap:14px; }
+  .action-row .btn-ghost{ flex:0 0 auto; padding-left:26px; padding-right:26px; }
+  .action-row .btn-primary{ flex:1; max-width:none; }
+
+  .btn-next{
+    display:none; background:var(--red); color:var(--white);
+    border:3px solid var(--ink); box-shadow:4px 5px 0 var(--ink);
+    width:100%; margin-top:14px;
+  }
+  .btn-next.show{ display:inline-flex; animation:fadeUp .3s ease; }
+  .btn-next:hover{ transform:translate(-2px,-2px); box-shadow:6px 7px 0 var(--ink); }
+  .btn-next:active{ transform:translate(1px,2px); box-shadow:2px 2px 0 var(--ink); }
+
+  /* ---------- FINAL ---------- */
+  .final-card{ text-align:center; padding:48px 32px 40px; }
+  .trophy-wrap{
+    width:88px; height:88px; margin:0 auto 22px; background:var(--red); border-radius:22px;
+    border:3px solid var(--ink); display:flex; align-items:center; justify-content:center;
+    box-shadow:4px 5px 0 var(--pink); transform:rotate(-4deg);
+    animation:trophyPop .6s cubic-bezier(.34,1.56,.64,1) both;
+  }
+  @keyframes trophyPop{ 0%{ transform:scale(0) rotate(-24deg);} 100%{ transform:scale(1) rotate(-4deg);} }
+  .trophy-wrap svg{ width:42px; height:42px; }
+  h2.final-title{ font-family:'Poppins',sans-serif; font-weight:900; font-size:26px; margin-bottom:10px; }
+  p.final-sub{ color:var(--ink); font-size:15px; font-weight:600; margin-bottom:28px; }
+  p.final-sub strong{ color:var(--red); }
+  .score-display{
+    display:inline-flex; align-items:baseline; gap:6px;
+    font-family:'Poppins',sans-serif; font-weight:900; font-size:50px; color:var(--red);
+    margin-bottom:4px;
+  }
+  .score-display span.of{ font-size:22px; color:var(--gray); font-weight:700; }
+  .score-label{
+    font-family:'Inter',sans-serif; font-weight:800; font-size:12px;
+    letter-spacing:0.1em; text-transform:uppercase; color:var(--gray); margin-bottom:28px;
+  }
+  .progress-track{
+    height:12px; background:var(--pink-soft); border:2px solid var(--ink);
+    border-radius:99px; overflow:hidden; margin-bottom:32px;
+  }
+  .progress-fill{ height:100%; width:0%; background:var(--red); transition:width 1s cubic-bezier(.22,1,.36,1); }
+  .final-btn-row{ display:flex; flex-direction:column; gap:12px; align-items:center; }
+  .final-btn-row .btn{ width:100%; max-width:340px; }
+
+  @media (max-width:480px){
+    .card{ padding:24px 18px; }
+    .final-card{ padding:40px 20px 34px; }
+    .welcome{ padding:26px 10px 6px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-blob b1" aria-hidden="true"></div>
+<div class="bg-blob b2" aria-hidden="true"></div>
+
+<div class="stage">
+
+  <div class="header-row">
+    <div class="m1-badge">M1</div>
+    <div class="m1-label">MODULE <span>1</span></div>
+  </div>
+
+  <!-- ============ WELCOME SCREEN ============ -->
+  <section class="screen active" id="screen-welcome">
+    <div class="welcome">
+      <div class="eyebrow-pill">✦ Greetings · Speaking</div>
+      <h1 class="title">Greeting Meeting</h1>
+      <p class="lead">Practica saludos y presentaciones en inglés con dos actividades: relacionar y ordenar.</p>
+
+      <div class="steps-preview" aria-hidden="true">
+        <div class="step-pill"><b>Actividad 1</b><span>Relaciona cada saludo con su respuesta correcta.</span></div>
+        <div class="step-pill"><b>Actividad 2</b><span>Ordena las líneas para reconstruir la conversación.</span></div>
+      </div>
+
+      <button class="btn btn-primary" id="btn-start">
+        EMPEZAR ACTIVIDAD
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- ============ PART 1: MATCHING ============ -->
+  <section class="screen" id="screen-part1">
+    <div class="meta-row">
+      <div class="q-count">PARTE 1 DE 2</div>
+      <div class="parts"><div class="part-seg current" id="seg1"></div><div class="part-seg" id="seg2"></div></div>
+      <div class="score-badge">ACIERTOS: <span id="score-value">0</span>/14</div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Actividad 1 · Relacionar</div>
+      <div class="card-sub">Toca una respuesta y luego el saludo con el que combina correctamente.</div>
+
+      <div class="field-label">Saludos</div>
+      <div class="match-list" id="match-list"></div>
+
+      <div class="feedback-toast" id="feedback-toast-1"></div>
+
+      <div class="field-label">Respuestas disponibles</div>
+      <div class="answer-zone" id="answer-zone"></div>
+
+      <div class="action-row">
+        <button class="btn btn-ghost" id="btn-reset-1">Borrar</button>
+        <button class="btn btn-primary" id="btn-check-1">Comprobar respuestas</button>
+      </div>
+
+      <button class="btn btn-next" id="btn-next-1">Continuar a la actividad 2 →</button>
+    </div>
+  </section>
+
+  <!-- ============ PART 2: ORDERING ============ -->
+  <section class="screen" id="screen-part2">
+    <div class="meta-row">
+      <div class="q-count">PARTE 2 DE 2</div>
+      <div class="parts"><div class="part-seg done" id="seg1b"></div><div class="part-seg current" id="seg2b"></div></div>
+      <div class="score-badge">ACIERTOS: <span id="score-value-2">0</span>/14</div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Actividad 2 · Ordenar</div>
+      <div class="card-sub">Toca cada línea en el orden correcto para reconstruir la conversación.</div>
+
+      <div class="field-label">Conversación</div>
+      <div class="sequence-zone" id="sequence-zone">
+        <span class="placeholder-text" id="placeholder-text-2" style="color:var(--gray);font-size:14px;font-style:italic;">Tu conversación aparecerá aquí…</span>
+      </div>
+
+      <div class="feedback-toast" id="feedback-toast-2"></div>
+
+      <div class="field-label">Líneas disponibles</div>
+      <div class="lines-bank" id="lines-bank"></div>
+
+      <div class="action-row">
+        <button class="btn btn-ghost" id="btn-reset-2">Borrar</button>
+        <button class="btn btn-primary" id="btn-check-2" disabled>Comprobar orden</button>
+      </div>
+
+      <button class="btn btn-next" id="btn-next-2">Ver resultados →</button>
+    </div>
+  </section>
+
+  <!-- ============ FINAL SCREEN ============ -->
+  <section class="screen" id="screen-final">
+    <div class="card final-card">
+      <div class="trophy-wrap">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 01-10 0V4z" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M7 5H4a1 1 0 00-1 1v1a4 4 0 004 4M17 5h3a1 1 0 011 1v1a4 4 0 01-4 4" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h2 class="final-title">¡Actividad completada!</h2>
+      <p class="final-sub">Respondiste correctamente <strong id="final-count">0</strong> de 14 elementos a la primera.</p>
+
+      <div class="score-display"><span id="final-score">0</span><span class="of">/ 14</span></div>
+      <div class="score-label">Tu puntaje</div>
+
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+
+      <div class="final-btn-row">
+        <button class="btn btn-primary" id="btn-retry">TRY AGAIN</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+
+  // ---- Original content: Actividad 1 — greetings matched to responses ----
+  const PAIRS = [
+    { prompt:"Hello! How are you?", answer:"I'm fine, thank you!" },
+    { prompt:"What's your name?", answer:"My name is Laura." },
+    { prompt:"Nice to meet you!", answer:"Nice to meet you too!" },
+    { prompt:"Where are you from?", answer:"I'm from Colombia." },
+    { prompt:"See you later!", answer:"See you! Take care." },
+    { prompt:"Thank you so much!", answer:"You're welcome!" }
+  ];
+
+  // ---- Original content: Actividad 2 — short conversation to reorder ----
+  const CONVERSATION = [
+    "A: Hi! Good morning.",
+    "B: Good morning! How are you?",
+    "A: I'm great, thanks. And you?",
+    "B: I'm doing well, thank you.",
+    "A: What's your name?",
+    "B: My name is Sofia. And you?",
+    "A: I'm Daniel. Nice to meet you.",
+    "B: Nice to meet you too!"
+  ];
+
+  const TOTAL = PAIRS.length + CONVERSATION.length; // 14
+
+  let matchAssign = {};      // promptIndex -> answer text
+  let matchLocked = false;
+  let matchFirstTryScore = null;
+
+  let orderAnswer = [];      // placed lines in order
+  let orderBank = [];        // remaining shuffled lines
+  let orderLocked = false;
+  let orderFirstTryScore = null;
+
+  const screens = {
+    welcome: document.getElementById('screen-welcome'),
+    part1: document.getElementById('screen-part1'),
+    part2: document.getElementById('screen-part2'),
+    final: document.getElementById('screen-final')
+  };
+
+  // ---------- Actividad 1 elements ----------
+  const matchList = document.getElementById('match-list');
+  const answerZone = document.getElementById('answer-zone');
+  const feedback1 = document.getElementById('feedback-toast-1');
+  const btnReset1 = document.getElementById('btn-reset-1');
+  const btnCheck1 = document.getElementById('btn-check-1');
+  const btnNext1 = document.getElementById('btn-next-1');
+  const scoreValue = document.getElementById('score-value');
+  let activeAnswer = null;
+
+  function shuffle(arr){
+    const a = arr.slice();
+    for(let i=a.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [a[i],a[j]] = [a[j],a[i]];
+    }
+    return a;
+  }
+
+  function renderPart1(){
+    matchAssign = {};
+    matchLocked = false;
+    activeAnswer = null;
+    feedback1.className = 'feedback-toast';
+    feedback1.innerHTML = '';
+    btnNext1.className = 'btn btn-next';
+
+    matchList.innerHTML = '';
+    PAIRS.forEach((p, i)=>{
+      const card = document.createElement('div');
+      card.className = 'match-card';
+      card.innerHTML = `
+        <div class="prompt">${p.prompt}</div>
+        <div class="match-slot" data-idx="${i}">Toca aquí después de elegir una respuesta…</div>
+      `;
+      const slot = card.querySelector('.match-slot');
+      slot.addEventListener('click', ()=>{
+        if(matchLocked) return;
+        if(matchAssign[i]){
+          // unassign back to bank
+          returnAnswerToBank(matchAssign[i]);
+          delete matchAssign[i];
+          slot.textContent = 'Toca aquí después de elegir una respuesta…';
+          slot.classList.remove('filled');
+        } else if(activeAnswer !== null){
+          matchAssign[i] = activeAnswer.text;
+          slot.textContent = activeAnswer.text;
+          slot.classList.add('filled');
+          activeAnswer.el.remove();
+          activeAnswer = null;
+        }
+      });
+      matchList.appendChild(card);
+    });
+
+    answerZone.innerHTML = '';
+    shuffle(PAIRS.map(p=>p.answer)).forEach(ans=>{
+      renderAnswerChip(ans);
+    });
+  }
+
+  function renderAnswerChip(text){
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'answer-chip';
+    chip.textContent = text;
+    chip.addEventListener('click', ()=>{
+      if(matchLocked) return;
+      [...answerZone.children].forEach(c=>c.classList.remove('active'));
+      if(activeAnswer && activeAnswer.el === chip){
+        activeAnswer = null;
+        return;
+      }
+      chip.classList.add('active');
+      activeAnswer = { text, el: chip };
+    });
+    answerZone.appendChild(chip);
+  }
+
+  function returnAnswerToBank(text){
+    renderAnswerChip(text);
+  }
+
+  btnCheck1.addEventListener('click', ()=>{
+    if(Object.keys(matchAssign).length < PAIRS.length){
+      feedback1.className = 'feedback-toast show incorrect';
+      feedback1.innerHTML = `<svg viewBox="0 0 24 24" fill="none"><path d="M12 9v4M12 16.5h.01M12 3l9 16H3L12 3z" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg> Relaciona todos los saludos antes de comprobar.`;
+      return;
+    }
+
+    let correctCount = 0;
+    const cards = [...matchList.children];
+    cards.forEach((card, i)=>{
+      const slot = card.querySelector('.match-slot');
+      const isCorrect = matchAssign[i] === PAIRS[i].answer;
+      slot.classList.remove('correct','incorrect');
+      card.classList.remove('incorrect');
+      if(isCorrect){
+        slot.classList.add('correct');
+        correctCount++;
+      } else {
+        slot.classList.add('incorrect');
+        card.classList.add('incorrect');
+      }
+    });
+
+    if(matchFirstTryScore === null){
+      matchFirstTryScore = correctCount;
+      updateTotalScore();
+    }
+
+    const allCorrect = correctCount === PAIRS.length;
+    feedback1.className = 'feedback-toast show ' + (allCorrect ? 'correct' : 'incorrect');
+    feedback1.innerHTML = allCorrect
+      ? `<svg viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg> ¡Todo correcto!`
+      : `<svg viewBox="0 0 24 24" fill="none"><path d="M12 9v4M12 16.5h.01M12 3l9 16H3L12 3z" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg> Revisa las parejas marcadas en rojo.`;
+
+    if(allCorrect){
+      matchLocked = true;
+      btnCheck1.style.display = 'none';
+      btnReset1.style.display = 'none';
+      btnNext1.classList.add('show');
+    }
+  });
+
+  btnReset1.addEventListener('click', ()=>{
+    if(matchLocked) return;
+    renderPart1();
+  });
+
+  btnNext1.addEventListener('click', ()=>{
+    screens.part1.classList.remove('active');
+    screens.part2.classList.add('active');
+    document.getElementById('seg1b').classList.add('done');
+    document.getElementById('seg2b').classList.add('current');
+    renderPart2();
+  });
+
+  // ---------- Actividad 2 elements ----------
+  const sequenceZone = document.getElementById('sequence-zone');
+  const linesBank = document.getElementById('lines-bank');
+  const feedback2 = document.getElementById('feedback-toast-2');
+  const btnReset2 = document.getElementById('btn-reset-2');
+  const btnCheck2 = document.getElementById('btn-check-2');
+  const btnNext2 = document.getElementById('btn-next-2');
+  const scoreValue2 = document.getElementById('score-value-2');
+
+  function updateTotalScore(){
+    const total = (matchFirstTryScore || 0) + (orderFirstTryScore || 0);
+    scoreValue.textContent = total;
+    scoreValue2.textContent = total;
+  }
+
+  function renderPart2(){
+    orderAnswer = [];
+    orderBank = shuffle(CONVERSATION);
+    orderLocked = false;
+    feedback2.className = 'feedback-toast';
+    feedback2.innerHTML = '';
+    btnCheck2.disabled = true;
+    btnCheck2.style.display = 'inline-flex';
+    btnReset2.style.display = 'inline-flex';
+    btnNext2.className = 'btn btn-next';
+    updateTotalScore();
+    renderSequence();
+    renderLinesBank();
+  }
+
+  function renderSequence(){
+    sequenceZone.innerHTML = '';
+    if(orderAnswer.length === 0){
+      sequenceZone.classList.remove('filled');
+      const p = document.createElement('span');
+      p.style.color = 'var(--gray)'; p.style.fontSize='14px'; p.style.fontStyle='italic';
+      p.textContent = 'Tu conversación aparecerá aquí…';
+      sequenceZone.appendChild(p);
+      return;
+    }
+    sequenceZone.classList.add('filled');
+    orderAnswer.forEach((line, idx)=>{
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'line-chip placed';
+      chip.innerHTML = `<span class="num">${idx+1}</span>${line}`;
+      chip.addEventListener('click', ()=>{
+        if(orderLocked) return;
+        orderBank.push(orderAnswer.splice(idx,1)[0]);
+        renderSequence();
+        renderLinesBank();
+      });
+      sequenceZone.appendChild(chip);
+    });
+  }
+
+  function renderLinesBank(){
+    linesBank.innerHTML = '';
+    orderBank.forEach((line, idx)=>{
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'line-chip';
+      chip.textContent = line;
+      chip.addEventListener('click', ()=>{
+        if(orderLocked) return;
+        orderAnswer.push(orderBank.splice(idx,1)[0]);
+        renderSequence();
+        renderLinesBank();
+      });
+      linesBank.appendChild(chip);
+    });
+    btnCheck2.disabled = orderBank.length !== 0;
+  }
+
+  btnCheck2.addEventListener('click', ()=>{
+    const correct = orderAnswer.join('|') === CONVERSATION.join('|');
+    let correctPositions = 0;
+    orderAnswer.forEach((line,i)=>{ if(CONVERSATION[i] === line) correctPositions++; });
+
+    if(orderFirstTryScore === null){
+      orderFirstTryScore = correctPositions;
+      updateTotalScore();
+    }
+
+    feedback2.className = 'feedback-toast show ' + (correct ? 'correct' : 'incorrect');
+    feedback2.innerHTML = correct
+      ? `<svg viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg> ¡Todo correcto!`
+      : `<svg viewBox="0 0 24 24" fill="none"><path d="M12 9v4M12 16.5h.01M12 3l9 16H3L12 3z" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg> El orden aún no es correcto. Intenta de nuevo.`;
+
+    if(!correct){
+      sequenceZone.classList.add('shake');
+      setTimeout(()=>sequenceZone.classList.remove('shake'), 400);
+    } else {
+      orderLocked = true;
+      btnCheck2.style.display = 'none';
+      btnReset2.style.display = 'none';
+      btnNext2.classList.add('show');
+    }
+  });
+
+  btnReset2.addEventListener('click', ()=>{
+    if(orderLocked) return;
+    orderBank = orderBank.concat(orderAnswer);
+    orderAnswer = [];
+    renderSequence();
+    renderLinesBank();
+    feedback2.className = 'feedback-toast';
+  });
+
+  btnNext2.addEventListener('click', showFinal);
+
+  // ---------- Start / Final ----------
+  document.getElementById('btn-start').addEventListener('click', ()=>{
+    screens.welcome.classList.remove('active');
+    screens.part1.classList.add('active');
+    renderPart1();
+  });
+
+  function showFinal(){
+    screens.part2.classList.remove('active');
+    screens.final.classList.add('active');
+    const total = (matchFirstTryScore || 0) + (orderFirstTryScore || 0);
+    document.getElementById('final-score').textContent = total;
+    document.getElementById('final-count').textContent = total;
+    const pct = Math.round((total / TOTAL) * 100);
+    setTimeout(()=>{
+      document.getElementById('progress-fill').style.width = pct + '%';
+    }, 150);
+  }
+
+  document.getElementById('btn-retry').addEventListener('click', ()=>{
+    matchFirstTryScore = null;
+    orderFirstTryScore = null;
+    scoreValue.textContent = 0;
+    scoreValue2.textContent = 0;
+    document.getElementById('seg1b').classList.remove('done');
+    document.getElementById('seg2b').classList.remove('current');
+    screens.final.classList.remove('active');
+    screens.part1.classList.add('active');
+    renderPart1();
+  });
+
+})();
+</script>
+
+</body>
+</html>
